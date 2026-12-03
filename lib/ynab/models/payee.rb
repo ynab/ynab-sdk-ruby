@@ -22,13 +22,46 @@ module YNAB
     # Whether or not the payee has been deleted.  Deleted payees will only be included in delta requests.
     attr_accessor :deleted
 
+    # Whether or not the payee is hidden.  Hidden payees are not suggested when entering transactions.
+    attr_accessor :hidden
+
+    attr_accessor :categorization
+
+    # The category new transactions for this payee are assigned, or null if they are not auto-categorized.  It can change without the payee being included in a delta request, for example when that category is hidden or deleted.
+    attr_accessor :default_category_id
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'id' => :'id',
         :'name' => :'name',
         :'transfer_account_id' => :'transfer_account_id',
-        :'deleted' => :'deleted'
+        :'deleted' => :'deleted',
+        :'hidden' => :'hidden',
+        :'categorization' => :'categorization',
+        :'default_category_id' => :'default_category_id'
       }
     end
 
@@ -48,7 +81,10 @@ module YNAB
         :'id' => :'String',
         :'name' => :'String',
         :'transfer_account_id' => :'String',
-        :'deleted' => :'Boolean'
+        :'deleted' => :'Boolean',
+        :'hidden' => :'Boolean',
+        :'categorization' => :'PayeeCategorization',
+        :'default_category_id' => :'String'
       }
     end
 
@@ -56,6 +92,7 @@ module YNAB
     def self.openapi_nullable
       Set.new([
         :'transfer_account_id',
+        :'default_category_id'
       ])
     end
 
@@ -100,6 +137,18 @@ module YNAB
       if attributes.key?(:'deleted')
         self.deleted = attributes[:'deleted']
       end
+
+      if attributes.key?(:'hidden')
+        self.hidden = attributes[:'hidden']
+      end
+
+      if attributes.key?(:'categorization')
+        self.categorization = attributes[:'categorization']
+      end
+
+      if attributes.key?(:'default_category_id')
+        self.default_category_id = attributes[:'default_category_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -115,6 +164,8 @@ module YNAB
       return false if @id.nil?
       return false if @name.nil?
       return false if @deleted.nil?
+      return false if @hidden.nil?
+      return false if @categorization.nil?
       true
     end
 
@@ -126,7 +177,10 @@ module YNAB
           id == o.id &&
           name == o.name &&
           transfer_account_id == o.transfer_account_id &&
-          deleted == o.deleted
+          deleted == o.deleted &&
+          hidden == o.hidden &&
+          categorization == o.categorization &&
+          default_category_id == o.default_category_id
     end
 
     # @see the `==` method
@@ -138,7 +192,7 @@ module YNAB
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, name, transfer_account_id, deleted].hash
+      [id, name, transfer_account_id, deleted, hidden, categorization, default_category_id].hash
     end
 
     # Builds the object from hash
