@@ -54,6 +54,7 @@ docs/PatchMonthCategoryWrapper.md
 docs/PatchPayeeWrapper.md
 docs/PatchTransactionsWrapper.md
 docs/Payee.md
+docs/PayeeCategorization.md
 docs/PayeeLocation.md
 docs/PayeeLocationResponse.md
 docs/PayeeLocationResponseData.md
@@ -196,6 +197,7 @@ lib/ynab/models/patch_month_category_wrapper.rb
 lib/ynab/models/patch_payee_wrapper.rb
 lib/ynab/models/patch_transactions_wrapper.rb
 lib/ynab/models/payee.rb
+lib/ynab/models/payee_categorization.rb
 lib/ynab/models/payee_location.rb
 lib/ynab/models/payee_location_response.rb
 lib/ynab/models/payee_location_response_data.rb

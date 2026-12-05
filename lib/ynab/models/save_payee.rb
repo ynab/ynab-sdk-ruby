@@ -12,13 +12,46 @@ require 'time'
 
 module YNAB
   class SavePayee < ApiModelBase
-    # The name of the payee.
+    # The name of the payee.  It must not match another payee's name, ignoring case, or start with \"Transfer : \", \"Starting Balance\", \"Manual Balance Adjustment\" or \"Reconciliation Balance Adjustment\". Transfer payees cannot be renamed.
     attr_accessor :name
+
+    # Whether or not the payee is hidden.  Transfer payees cannot be hidden.
+    attr_accessor :hidden
+
+    attr_accessor :categorization
+
+    # The category to always use.  Only used when categorization is \"fixed\", and required then unless the payee already has one.  It must be Ready to Assign or a visible category that is not a credit card payment category.
+    attr_accessor :default_category_id
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'name' => :'name'
+        :'name' => :'name',
+        :'hidden' => :'hidden',
+        :'categorization' => :'categorization',
+        :'default_category_id' => :'default_category_id'
       }
     end
 
@@ -35,13 +68,17 @@ module YNAB
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'name' => :'String'
+        :'name' => :'String',
+        :'hidden' => :'Boolean',
+        :'categorization' => :'PayeeCategorization',
+        :'default_category_id' => :'String'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'default_category_id'
       ])
     end
 
@@ -74,6 +111,18 @@ module YNAB
       if attributes.key?(:'name')
         self.name = attributes[:'name']
       end
+
+      if attributes.key?(:'hidden')
+        self.hidden = attributes[:'hidden']
+      end
+
+      if attributes.key?(:'categorization')
+        self.categorization = attributes[:'categorization']
+      end
+
+      if attributes.key?(:'default_category_id')
+        self.default_category_id = attributes[:'default_category_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -101,7 +150,10 @@ module YNAB
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          name == o.name
+          name == o.name &&
+          hidden == o.hidden &&
+          categorization == o.categorization &&
+          default_category_id == o.default_category_id
     end
 
     # @see the `==` method
@@ -113,7 +165,7 @@ module YNAB
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [name].hash
+      [name, hidden, categorization, default_category_id].hash
     end
 
     # Builds the object from hash

@@ -92,7 +92,7 @@ module YNAB
         :'last_month' => :'Date',
         :'date_format' => :'DateFormat',
         :'currency_format' => :'CurrencyFormat',
-        :'accounts' => :'Array<AccountBase>',
+        :'accounts' => :'Array<Account>',
         :'payees' => :'Array<Payee>',
         :'payee_locations' => :'Array<PayeeLocation>',
         :'category_groups' => :'Array<CategoryGroup>',
@@ -100,8 +100,8 @@ module YNAB
         :'months' => :'Array<MonthDetailBase>',
         :'transactions' => :'Array<TransactionSummaryBase>',
         :'subtransactions' => :'Array<SubTransactionBase>',
-        :'scheduled_transactions' => :'Array<ScheduledTransactionSummaryBase>',
-        :'scheduled_subtransactions' => :'Array<ScheduledSubTransactionBase>'
+        :'scheduled_transactions' => :'Array<ScheduledTransactionDetail>',
+        :'scheduled_subtransactions' => :'Array<ScheduledSubTransaction>'
       }
     end
 
