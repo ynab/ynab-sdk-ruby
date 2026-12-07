@@ -12,7 +12,7 @@ require 'time'
 
 module YNAB
   class PostPayee < ApiModelBase
-    # The name of the payee.
+    # The name of the payee.  It must not match another payee's name, ignoring case, or start with \"Transfer : \", \"Starting Balance\", \"Manual Balance Adjustment\" or \"Reconciliation Balance Adjustment\".
     attr_accessor :name
 
     # Attribute mapping from ruby-style variable name to JSON key.
